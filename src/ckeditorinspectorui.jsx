@@ -22,6 +22,7 @@ import ModelPane from './model/pane';
 import ViewPane from './view/pane';
 import CommandsPane from './commands/pane';
 import SchemaPane from './schema/pane';
+import ViewLibraryPane from './viewlibrary/pane';
 
 import EditorQuickActions from './editorquickactions';
 import ArrowDownIcon from './assets/img/arrow-down.svg';
@@ -60,6 +61,22 @@ class CKEditorInspectorUI extends Component {
 
 		this.props.setHeight( height );
 		updateBodyHeight( this.context.document, height );
+	}
+
+	componentDidMount() {
+		this._ensureValidActiveTab();
+	}
+
+	componentDidUpdate() {
+		this._ensureValidActiveTab();
+	}
+
+	// If the view library tab was active (e.g. restored from the last session) but the current editor
+	// does not provide one, fall back to the default tab so the inspector does not show a blank panel.
+	_ensureValidActiveTab() {
+		if ( !this.props.isViewLibraryAvailable && this.props.activeTab === 'View library' ) {
+			this.props.setActiveTab( 'Model' );
+		}
 	}
 
 	render() {
@@ -102,10 +119,16 @@ class CKEditorInspectorUI extends Component {
 					<ToggleButton key="inspector-toggle" />
 				]}
 			>
-				<ModelPane label="Model" />
-				<ViewPane label="View" />
-				<CommandsPane label="Commands" />
-				<SchemaPane label="Schema" />
+				{[
+					<ModelPane label="Model" key="model" />,
+					<ViewPane label="View" key="view" />,
+					<CommandsPane label="Commands" key="commands" />,
+					<SchemaPane label="Schema" key="schema" />,
+
+					// The view library is available only in editor builds with the CK_DEBUG_VIEWLIBRARY flag.
+					// When it's missing, hide the tab entirely.
+					this.props.isViewLibraryAvailable ? <ViewLibraryPane label="View library" key="view-library" /> : null
+				].filter( Boolean )}
 			</Tabs>
 		</Rnd>;
 	}
@@ -119,7 +142,16 @@ class CKEditorInspectorUI extends Component {
 }
 
 const mapStateToProps = ( { editors, currentEditorName, ui: { isCollapsed, height, activeTab } } ) => {
-	return { isCollapsed, height, editors, currentEditorName, activeTab };
+	const editor = editors.get( currentEditorName );
+
+	return {
+		isCollapsed,
+		height,
+		editors,
+		currentEditorName,
+		activeTab,
+		isViewLibraryAvailable: !!( editor && editor.ui.viewLibrary )
+	};
 };
 
 const mapDispatchToProps = { toggleIsCollapsed, setHeight, setEditors, setCurrentEditorName, setActiveTab };

@@ -1,0 +1,24 @@
+/*
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+.ck-inspector .ck-inspector-view-library__config {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+
+	/* Align the input with the tree entries below, which have a 1em padding. */
+	padding-left: 1em;
+	padding-right: .5em;
+
+	& .ck-inspector-view-library-filter {
+		flex: 1 1 auto;
+		padding: 2px 6px;
+		font: inherit;
+		color: inherit;
+		border: 1px solid var(--ck-inspector-color-border);
+		border-radius: 3px;
+		background: var(--ck-inspector-color-background);
+	}
+}

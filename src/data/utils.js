@@ -12,12 +12,23 @@ export default class EditorListener {
 		currentEditor.model.document.on( 'change', this._config.onModelChange );
 		currentEditor.editing.view.on( 'render', this._config.onViewRender );
 		currentEditor.on( 'change:isReadOnly', this._config.onReadOnlyChange );
+
+		// `editor.ui.viewLibrary` is available only in builds with the CK_DEBUG_VIEWLIBRARY flag.
+		if ( currentEditor.ui.viewLibrary ) {
+			currentEditor.ui.viewLibrary.on( 'add', this._config.onViewLibraryChange );
+			currentEditor.ui.viewLibrary.on( 'remove', this._config.onViewLibraryChange );
+		}
 	}
 
 	stopListening( currentEditor ) {
 		currentEditor.model.document.off( 'change', this._config.onModelChange );
 		currentEditor.editing.view.off( 'render', this._config.onViewRender );
 		currentEditor.off( 'change:isReadOnly', this._config.onReadOnlyChange );
+
+		if ( currentEditor.ui.viewLibrary ) {
+			currentEditor.ui.viewLibrary.off( 'add', this._config.onViewLibraryChange );
+			currentEditor.ui.viewLibrary.off( 'remove', this._config.onViewLibraryChange );
+		}
 	}
 }
 

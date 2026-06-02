@@ -16,6 +16,7 @@ import {
 import { updateModelState } from './model/data/actions';
 import { updateViewState } from './view/data/actions';
 import { updateCommandsState } from './commands/data/actions';
+import { updateViewLibraryState } from './viewlibrary/data/actions';
 import EditorListener from './data/utils';
 
 import CKEditorInspectorUI from './ckeditorinspectorui';
@@ -274,6 +275,16 @@ export default class CKEditorInspector {
 				}
 
 				store.dispatch( updateViewState() );
+				store.dispatch( updateViewLibraryState() );
+			},
+			onViewLibraryChange() {
+				const store = CKEditorInspector._store;
+
+				if ( store.getState().ui.isCollapsed ) {
+					return;
+				}
+
+				store.dispatch( updateViewLibraryState() );
 			},
 			onReadOnlyChange() {
 				CKEditorInspector._store.dispatch( updateCurrentEditorIsReadOnly() );
@@ -332,6 +343,7 @@ export default class CKEditorInspector {
 				store.dispatch( updateModelState() );
 				store.dispatch( updateCommandsState() );
 				store.dispatch( updateViewState() );
+				store.dispatch( updateViewLibraryState() );
 			}
 		} );
 
