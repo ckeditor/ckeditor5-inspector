@@ -8,3 +8,60 @@
 	height: 16px;
 	vertical-align: middle;
 }
+
+.ck-inspector .ck-inspector-view-library-inspector {
+	width: 100%;
+	overflow: auto;
+	background: var(--ck-inspector-color-white);
+
+	/* Let the wrapper handle scrolling so the object inspector and the stack scroll together. */
+	& .ck-inspector__object-inspector {
+		width: auto;
+		overflow: visible;
+	}
+
+	& hr {
+		border: none;
+		border-top: 1px solid var(--ck-inspector-color-border);
+		margin: 0;
+	}
+}
+
+.ck-inspector-view-library-stack {
+	& h3 {
+		display: flex;
+		align-items: center;
+		font-size: 12px;
+		padding: .4em .7em;
+
+		& .ck-inspector-view-library-stack__title {
+			font-weight: bold;
+			margin-right: auto;
+		}
+
+		& .ck-inspector-button {
+			visibility: hidden;
+		}
+
+		&:hover .ck-inspector-button {
+			visibility: visible;
+		}
+	}
+
+	& .ck-inspector-view-library-stack__frames {
+		margin: 0;
+		padding: 0 1em 1em 1em;
+		list-style: none;
+		white-space: pre-wrap;
+		word-break: break-all;
+
+		& li {
+			padding: 1px 0;
+		}
+
+		& a {
+			color: var(--ck-inspector-color-link);
+			cursor: pointer;
+		}
+	}
+}

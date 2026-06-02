@@ -37,7 +37,8 @@ function getElementClasses( view ) {
 }
 
 // Returns the view's SVG icon source, if any. ButtonView (and similar) exposes it
-// as `icon`, IconView as `content`. Falls back to the element when it is itself an icon.
+// as `icon`, IconView as `content`. Falls back to the icon rendered into the view's
+// own element (an `<svg>` element itself, or the leading `.ck-icon` child of a button).
 function getViewIcon( view ) {
 	if ( typeof view.icon === 'string' && view.icon.includes( '<svg' ) ) {
 		return view.icon;
@@ -47,11 +48,42 @@ function getViewIcon( view ) {
 		return view.content;
 	}
 
-	if ( view.element && view.element.tagName === 'svg' ) {
-		return view.element.outerHTML;
+	const element = view.element;
+
+	if ( !element ) {
+		return null;
+	}
+
+	if ( element.tagName === 'svg' ) {
+		return element.outerHTML;
+	}
+
+	// A button-like view renders its own icon as the leading child element.
+	const firstChild = element.firstElementChild;
+
+	if ( firstChild && ( firstChild.tagName === 'svg' || firstChild.classList.contains( 'ck-icon' ) ) ) {
+		return firstChild.outerHTML;
 	}
 
 	return null;
+}
+
+// `editor.ui.viewLibrary.getStack()` returns the JS stack captured when the view was created.
+function getViewStack( editor, view ) {
+	const viewLibrary = editor.ui.viewLibrary;
+
+	if ( !viewLibrary || typeof viewLibrary.getStack !== 'function' ) {
+		return null;
+	}
+
+	const stack = viewLibrary.getStack( view );
+
+	if ( !stack ) {
+		return null;
+	}
+
+	// May be an Error instance or a raw string.
+	return typeof stack === 'string' ? stack : ( stack.stack || String( stack ) );
 }
 
 // Matches a view against the filter query by its JS class name or any of its CSS classes.
@@ -155,6 +187,8 @@ export function getViewLibraryItemDefinition( { editors, currentEditorName }, cu
 		element: getElementTagName( view ) ? stringify( getElementTagName( view ), false ) : 'undefined',
 		// A raw SVG string when the view exposes one (e.g. ButtonView, IconView).
 		icon: getViewIcon( view ),
+		// The JS stack captured when the view was constructed.
+		stack: getViewStack( editor, view ),
 		properties,
 		view
 	};
