@@ -13,26 +13,34 @@ export default class ObjectInspector extends PureComponent {
 		const content = [];
 
 		for ( const list of this.props.lists ) {
-			if ( !Object.keys( list.itemDefinitions ).length ) {
+			const hasItems = Object.keys( list.itemDefinitions ).length > 0;
+			const hasButtons = list.buttons && list.buttons.length > 0;
+
+			if ( !hasItems && !hasButtons ) {
 				continue;
 			}
 
 			content.push(
 				<hr key={`${ list.name }-separator`} />,
-				<h3 key={`${ list.name }-header`}>
+				<h3 key={`${ list.name }-header`} className={list.className}>
 					<a href={list.url} target="_blank" rel="noopener noreferrer">{list.name}</a>
 					{list.buttons && list.buttons.map( ( button, index ) => {
 						return <Button key={'button' + index} {...button} />;
 					} )}
-				</h3>,
-				<PropertyList
-					key={`${ list.name }-list`}
-					name={list.name}
-					itemDefinitions={list.itemDefinitions}
-					presentation={list.presentation}
-					onPropertyTitleClick={list.onPropertyTitleClick}
-				/>
+				</h3>
 			);
+
+			if ( hasItems ) {
+				content.push(
+					<PropertyList
+						key={`${ list.name }-list`}
+						name={list.name}
+						itemDefinitions={list.itemDefinitions}
+						presentation={list.presentation}
+						onPropertyTitleClick={list.onPropertyTitleClick}
+					/>
+				);
+			}
 		}
 
 		return <div className="ck-inspector__object-inspector">

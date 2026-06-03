@@ -36,38 +36,6 @@ function getElementClasses( view ) {
 	return view.element ? Array.from( view.element.classList ) : [];
 }
 
-// Returns the view's SVG icon source, if any. ButtonView (and similar) exposes it
-// as `icon`, IconView as `content`. Falls back to the icon rendered into the view's
-// own element (an `<svg>` element itself, or the leading `.ck-icon` child of a button).
-function getViewIcon( view ) {
-	if ( typeof view.icon === 'string' && view.icon.includes( '<svg' ) ) {
-		return view.icon;
-	}
-
-	if ( typeof view.content === 'string' && view.content.includes( '<svg' ) ) {
-		return view.content;
-	}
-
-	const element = view.element;
-
-	if ( !element ) {
-		return null;
-	}
-
-	if ( element.tagName === 'svg' ) {
-		return element.outerHTML;
-	}
-
-	// A button-like view renders its own icon as the leading child element.
-	const firstChild = element.firstElementChild;
-
-	if ( firstChild && ( firstChild.tagName === 'svg' || firstChild.classList.contains( 'ck-icon' ) ) ) {
-		return firstChild.outerHTML;
-	}
-
-	return null;
-}
-
 // `editor.ui.viewLibrary.getStack()` returns the JS stack captured when the view was created.
 function getViewStack( editor, view ) {
 	const viewLibrary = editor.ui.viewLibrary;
@@ -100,6 +68,10 @@ function viewMatchesFilter( view, filter ) {
 		return true;
 	}
 
+	if ( typeof view.tooltip === 'string' && view.tooltip.toLowerCase().includes( filter ) ) {
+		return true;
+	}
+
 	return getElementClasses( view ).some( className => className.toLowerCase().includes( filter ) );
 }
 
@@ -112,7 +84,9 @@ export function getViewLibraryTreeDefinition( { editors, currentEditorName }, vi
 
 	const filter = ( viewLibraryState.filter || '' ).trim().toLowerCase();
 
-	return getViews( editor ).filter( view => viewMatchesFilter( view, filter ) ).map( view => {
+	const views = getViews( editor ).filter( view => viewMatchesFilter( view, filter ) );
+
+	return views.map( view => {
 		const attributes = [];
 
 		if ( view.label ) {
@@ -163,6 +137,9 @@ export function getViewLibraryItemDefinition( { editors, currentEditorName }, cu
 		label: {
 			value: view.label
 		},
+		tooltip: {
+			value: view.tooltip
+		},
 		isRendered: {
 			value: view.isRendered
 		}
@@ -185,8 +162,6 @@ export function getViewLibraryItemDefinition( { editors, currentEditorName }, cu
 		type: view.constructor.name,
 		url: VIEW_API_URL,
 		element: getElementTagName( view ) ? stringify( getElementTagName( view ), false ) : 'undefined',
-		// A raw SVG string when the view exposes one (e.g. ButtonView, IconView).
-		icon: getViewIcon( view ),
 		// The JS stack captured when the view was constructed.
 		stack: getViewStack( editor, view ),
 		properties,

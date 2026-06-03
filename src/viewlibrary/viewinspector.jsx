@@ -16,9 +16,6 @@ import ConsoleIcon from '../assets/img/console.svg';
 
 import './viewinspector.css';
 
-// Matches a navigable source location (e.g. http://host/file.js:12:5) inside a stack frame line.
-const SOURCE_LOCATION_REGEXP = /(https?|file):\/\/[^\s)]+?:\d+:\d+/;
-
 class ViewLibraryInspector extends Component {
 	constructor( props ) {
 		super( props );
@@ -45,85 +42,47 @@ class ViewLibraryInspector extends Component {
 			</Pane>;
 		}
 
-		return <div className="ck-inspector-view-library-inspector">
-			<ObjectInspector
-				header={[
-					<span key="link">
-						<a href={definition.url} target="_blank" rel="noopener noreferrer">
-							<b>{definition.type}</b>
-						</a>
-						:{definition.element}
-					</span>,
-					definition.icon ?
-						<span
-							key="icon"
-							className="ck-inspector-view-library-icon"
-							dangerouslySetInnerHTML={{ __html: definition.icon }}
-						/> :
-						null,
-					<Button
-						key="log"
-						icon={<ConsoleIcon />}
-						text="Log in console"
-						onClick={this.handleViewLogButtonClick}
-					/>
-				]}
-				lists={[
-					{
-						name: 'Properties',
-						url: definition.url,
-						itemDefinitions: definition.properties,
-						presentation: {
-							expandCollapsibles: true
-						}
-					}
-				]}
-			/>
-			{definition.stack ? this.renderStack( definition.stack ) : null}
-		</div>;
-	}
-
-	renderStack( stack ) {
-		const frames = stack
-			.split( '\n' )
-			.map( line => line.trim() )
-			.filter( line => line.startsWith( 'at ' ) );
-
-		return <div className="ck-inspector-view-library-stack">
-			<hr />
-			<h3>
-				<span className="ck-inspector-view-library-stack__title">Creation stack</span>
+		return <ObjectInspector
+			header={[
+				<span key="link">
+					<a href={definition.url} target="_blank" rel="noopener noreferrer">
+						<b>{definition.type}</b>
+					</a>
+					:{definition.element}
+				</span>,
 				<Button
+					key="log"
 					icon={<ConsoleIcon />}
-					text="Log stack in console"
-					onClick={this.handleStackLogButtonClick}
+					text="Log in console"
+					onClick={this.handleViewLogButtonClick}
 				/>
-			</h3>
-			<ol className="ck-inspector-view-library-stack__frames ck-inspector-code">
-				{frames.map( ( frame, index ) => <li key={index}>{renderFrame( frame )}</li> )}
-			</ol>
-		</div>;
+			]}
+			lists={[
+				definition.stack ?
+					{
+						name: 'Creation stack',
+						className: 'ck-inspector-view-library-stack__header',
+						itemDefinitions: {},
+						buttons: [
+							{
+								icon: <ConsoleIcon />,
+								text: 'Log creation stack in console',
+								onClick: this.handleStackLogButtonClick
+							}
+						]
+					} :
+					null,
+				{
+					name: 'Properties',
+					url: definition.url,
+					itemDefinitions: definition.properties,
+					presentation: {
+						expandCollapsibles: true
+					}
+				}
+			].filter( Boolean )}
+		/>;
 	}
-}
-
-// Renders a single stack frame, turning a navigable source location into a link
-// that opens the source in a new tab. Non-navigable frames render as plain text.
-function renderFrame( frame ) {
-	const match = frame.match( SOURCE_LOCATION_REGEXP );
-
-	if ( !match ) {
-		return frame;
-	}
-
-	const location = match[ 0 ];
-	const before = frame.slice( 0, match.index );
-	const after = frame.slice( match.index + location.length );
-
-	return [
-		before,
-		<a key="location" href={location} target="_blank" rel="noopener noreferrer">{location}</a>,
-		after
-	];
 }
 
 const mapStateToProps = ( { viewLibrary: { currentNodeName, currentNodeDefinition } } ) => {
