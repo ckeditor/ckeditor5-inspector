@@ -41,7 +41,7 @@
   "homepage": "https://github.com/ckeditor/ckeditor5-inspector",
   "dependencies": {
     "copy-to-clipboard": "^3.3.1",
-    "es-toolkit": "^1.44.0",
+    "es-toolkit": "^1.54.0",
     "javascript-stringify": "^2.1.0",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
