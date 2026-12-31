@@ -19,7 +19,7 @@ Where not otherwise indicated, all CKEditor&nbsp;5 Inspector content is authored
 The following libraries are included in CKEditor&nbsp;5 Inspector under the [MIT license](https://opensource.org/licenses/MIT):
 
 * copy-to-clipboard - Copyright (c) 2017 sudodoki <smd.deluzion@gmail.com>.
-* es-toolkit - Copyright (c) 2024 Viva Republica, Inc and Copyright OpenJS Foundation and other contributors.
+* es-toolkit - Copyright (c) 2024 Viva Republica, Inc.
 * javascript-stringify - Copyright (c) 2013 Blake Embrey (hello@blakeembrey.com).
 * react - Copyright (c) Facebook, Inc. and its affiliates.
 * react-dom - Copyright (c) Facebook, Inc. and its affiliates.
